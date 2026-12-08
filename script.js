@@ -147,7 +147,24 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================================================
     const projectsLoading = document.getElementById('projects-loading');
     const projectsContainer = document.getElementById('projects-container');
-    const githubUser = 'kavitahidakal2006-afk';
+    const githubUser = 'kavitahidakal2006';
+
+    // Project-specific presentation details for selected repositories
+    const liveDemoLinks = {
+        'career_path_ai-': 'https://careerpathai-tau.vercel.app/'
+    };
+
+    const projectDisplayNames = {
+        'career_path_ai-': 'CareerPath AI'
+    };
+
+    const projectDescriptions = {
+        'career_path_ai-': 'An AI-powered career guidance platform that helps students identify skill gaps, generate personalized career roadmaps, and track their learning progress.'
+    };
+
+    const projectTechStacks = {
+        'career_path_ai-': ['React', 'TypeScript', 'Firebase', 'Gemini AI']
+    };
 
     // Rich fallbacks mapping repository names to beautiful detailed information
     const fallbackProjects = [
@@ -166,6 +183,14 @@ document.addEventListener('DOMContentLoaded', () => {
             language: "Java / C++",
             topics: ["algorithms", "oop", "data-structures", "academic-project"],
             stargazers_count: 1
+        },
+        {
+            name: 'career_path_ai-',
+            html_url: `https://github.com/${githubUser}/career_path_ai-`,
+            description: projectDescriptions['career_path_ai-'],
+            language: 'TypeScript',
+            topics: projectTechStacks['career_path_ai-'],
+            stargazers_count: 0
         }
     ];
 
@@ -187,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const repos = await response.json();
             
             // Filter out empty e-portfolio or fork repos if necessary, only show important ones
-            const relevantRepos = repos.filter(repo => repo.name !== 'e-portfolio' && !repo.fork);
+            const relevantRepos = repos.filter(repo => !['e-portfolio', 'Proffesional_Portfolio'].includes(repo.name) && !repo.fork);
             
             if (relevantRepos.length === 0) {
                 renderProjects(fallbackProjects, true);
@@ -225,9 +250,10 @@ document.addEventListener('DOMContentLoaded', () => {
             
             // Build technologies list HTML
             let techHTML = '';
-            const techs = project.topics && project.topics.length > 0 
-                ? project.topics.slice(0, 4) 
-                : (project.language ? [project.language] : ['Tech']);
+            const techs = projectTechStacks[project.name]
+                || (project.topics && project.topics.length > 0
+                    ? project.topics.slice(0, 4)
+                    : (project.language ? [project.language] : ['Tech']));
                 
             techs.forEach(tech => {
                 techHTML += `<span class="tech-tag">${tech}</span>`;
@@ -243,14 +269,14 @@ document.addEventListener('DOMContentLoaded', () => {
                             <a href="${project.html_url}" target="_blank" rel="noopener noreferrer" class="project-link-btn" title="View Source on GitHub" aria-label="GitHub repository Link">
                                 <i data-lucide="github" style="width: 18px; height: 18px;"></i>
                             </a>
-                            <a href="${project.html_url}" target="_blank" rel="noopener noreferrer" class="project-link-btn" title="View Project Live" aria-label="Project Live Link">
+                            <a href="${liveDemoLinks[project.name] || project.html_url}" target="_blank" rel="noopener noreferrer" class="project-link-btn" title="View Project Live" aria-label="Project Live Link">
                                 <i data-lucide="external-link" style="width: 18px; height: 18px;"></i>
                             </a>
                         </div>
                     </div>
                     <div class="project-details">
-                        <h3>${project.name.replace(/-/g, ' ')}</h3>
-                        <p class="project-desc">${project.description || 'A software application built using modern programming workflows.'}</p>
+                        <h3>${projectDisplayNames[project.name] || project.name.replace(/[-_]/g, ' ')}</h3>
+                        <p class="project-desc">${projectDescriptions[project.name] || project.description || 'A software application built using modern programming workflows.'}</p>
                     </div>
                 </div>
                 <div class="project-footer">
